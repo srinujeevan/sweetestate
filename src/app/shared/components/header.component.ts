@@ -4,6 +4,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { SITE_CONFIG } from '../../core/config/site.config';
 import { IconComponent } from './icon.component';
+import { WhatsAppLinkComponent } from './whatsapp-link.component';
+import { BrandLogoComponent } from './brand-logo.component';
 
 export const NAV_LINKS = [
   { path: '/sweets', label: 'Sweets' },
@@ -17,23 +19,27 @@ export const NAV_LINKS = [
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, WhatsAppLinkComponent, BrandLogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closeMenu(true)' },
   template: `
     <div class="topbar">
       <div class="container topbar__inner">
-        <span>Traditional Andhra sweets &amp; bakery · {{ site.totalBranches }} branches in {{ site.city }}</span>
-        <a routerLink="/branches" class="topbar__link">Find a branch</a>
+        <span class="topbar__tagline">Traditional Andhra sweets &amp; bakery · {{ site.totalBranches }} branches in {{ site.city }}</span>
+        <div class="topbar__links">
+          <span class="topbar__wa"><app-whatsapp-link location="header" /></span>
+          <a routerLink="/branches" class="topbar__link">Find a branch</a>
+        </div>
       </div>
     </div>
     <header class="header">
       <div class="container header__inner">
         <a routerLink="/" class="brand" aria-label="Sweet Estate — home">
-          <span class="brand__mark" aria-hidden="true"></span>
+          <app-brand-logo class="brand__logo" [size]="52" [priority]="true" />
           <span class="brand__text">
             <span class="brand__pre">Tapeswaram Vaari</span>
             <span class="brand__name">Sweet Estate</span>
+            <span class="brand__by">Founded by <strong class="founder-name">{{ site.founder.name }}</strong></span>
           </span>
         </a>
 
@@ -79,15 +85,19 @@ export const NAV_LINKS = [
     .topbar__inner { display: flex; justify-content: space-between; gap: 12px; padding-block: 7px; }
     .topbar__link { color: var(--c-on-accent); font-weight: 600; white-space: nowrap; }
     .topbar__link:hover { color: var(--c-on-accent); text-decoration-thickness: 2px; }
-    @media (max-width: 560px) { .topbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+    .topbar__tagline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .topbar__links { display: flex; align-items: center; gap: 20px; margin-left: auto; }
+    .topbar__wa { display: inline-flex; }
+    @media (max-width: 640px) { .topbar__tagline { display: none; } .topbar__links { width: 100%; justify-content: space-between; } }
     .header { background: rgb(255 252 245 / .96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-border); }
     .header__inner { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
-    .brand__mark { width: 30px; height: 30px; border: 2px solid var(--c-gold); transform: rotate(45deg); position: relative; }
-    .brand__mark::after { content: ''; position: absolute; inset: 5px; background: var(--c-accent); }
+    .brand__logo { filter: drop-shadow(0 1px 2px rgb(138 62 0 / .15)); }
     .brand__text { display: grid; line-height: 1; }
     .brand__pre { font-size: .6875rem; letter-spacing: .18em; text-transform: uppercase; color: var(--c-gold-text); font-weight: 700; }
     .brand__name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--c-primary-dark); margin-top: 4px; }
+    .brand__by { margin-top: 4px; font-size: .75rem; color: var(--c-muted); letter-spacing: .02em; }
+    .brand__by .founder-name { font-size: .8125rem; }
     .nav { margin-left: auto; }
     .nav__list { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
     .nav__link { display: block; padding: 8px 12px; border-radius: 999px; color: var(--c-ink); text-decoration: none; font-weight: 600; font-size: .9688rem; }
@@ -106,7 +116,8 @@ export const NAV_LINKS = [
     .order-short { display: none; }
     @media (max-width: 520px) {
       .header__inner { gap: 12px; }
-      .brand { gap: 10px; }
+      .brand { gap: 8px; }
+      .brand__logo { width: 40px !important; height: 40px !important; }
       .brand__name { font-size: 1.25rem; }
       .header__actions .btn { padding-inline: 12px; }
       .order-long { display: none; }

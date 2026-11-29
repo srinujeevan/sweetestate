@@ -36,7 +36,11 @@ function findPages(dir) {
     if (statSync(full).isDirectory()) {
       const rel = relative(dist, full).split(sep).join('/');
       if (EXCLUDE.has(rel.split('/')[0])) continue;
-      if (existsSync(join(full, 'index.html'))) pages.push('/' + rel);
+      const index = join(full, 'index.html');
+      // Only indexable pages belong in the sitemap.
+      if (existsSync(index) && !/<meta name="robots" content="noindex/.test(readFileSync(index, 'utf8'))) {
+        pages.push('/' + rel);
+      }
       pages.push(...findPages(full));
     }
   }
@@ -50,6 +54,15 @@ if (existsSync(notFound)) {
   console.log('[seo] Wrote 404.html');
 }
 
+/** Relative importance hint (Google ignores it, other engines may use it). */
+function priority(p) {
+  if (p === '/') return '1.0';
+  if (p === '/bulk-orders') return '0.9';
+  if (['/sweets', '/branches', '/contact', '/guides'].includes(p) || p.startsWith('/branches/')) return '0.8';
+  if (p.startsWith('/sweets/') || p.startsWith('/guides/')) return '0.7';
+  return '0.5';
+}
+
 const siteUrl = readSiteUrl()?.replace(/\/$/, '') ?? null;
 const pages = ['/', ...findPages(dist)].filter((p, i, a) => a.indexOf(p) === i).sort();
 
@@ -61,7 +74,7 @@ console.log('[seo] Wrote robots.txt');
 if (siteUrl) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = pages
-    .map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod></url>`)
+    .map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${priority(p)}</priority></url>`)
     .join('\n');
   writeFileSync(
     join(dist, 'sitemap.xml'),

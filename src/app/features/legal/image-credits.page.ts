@@ -18,7 +18,7 @@ import { PageHeroComponent } from '../../shared/components/page-hero.component';
         <ul class="credits">
           @for (p of photos; track p.src) {
             <li class="credit">
-              <img [src]="p.src" [alt]="p.alt" width="1200" height="900" loading="lazy" decoding="async" />
+              <img [src]="p.src" [attr.srcset]="p.srcset" sizes="(max-width: 600px) 92vw, 300px" [alt]="p.alt" width="1200" height="900" loading="lazy" decoding="async" />
               <div>
                 <p class="credit__title">{{ p.credit.title }}</p>
                 <p class="small muted">

@@ -5,21 +5,36 @@ import { BranchService } from '../../core/services/branch.service';
 import { ContentStore } from '../../core/state/content.store';
 import { TrackClickDirective } from '../directives/track-click.directive';
 import { IconComponent } from './icon.component';
+import { WhatsAppLinkComponent } from './whatsapp-link.component';
+import { BrandLogoComponent } from './brand-logo.component';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, IconComponent, TrackClickDirective],
+  imports: [RouterLink, IconComponent, TrackClickDirective, WhatsAppLinkComponent, BrandLogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="footer">
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <p class="footer__name">{{ site.brandName }}</p>
-            <p class="footer__legal">{{ site.legalName }}</p>
+            <a routerLink="/" class="footer__home" aria-label="Sweet Estate — home">
+              <app-brand-logo [size]="64" />
+              <span>
+                <span class="footer__name">{{ site.brandName }}</span>
+                <span class="footer__legal">{{ site.legalName }}</span>
+              </span>
+            </a>
             <p class="footer__blurb">
               Traditional Andhra sweets, home foods and bakery treats in {{ site.city }}.
             </p>
+            <a routerLink="/about" class="footer__founder">
+              <img [src]="site.founder.photo" alt="" width="885" height="887" loading="lazy" decoding="async" />
+              <span>
+                Founded by <strong class="founder-name">{{ site.founder.name }}</strong>
+                <span class="footer__since">Serving {{ site.cityShort }} since {{ site.foundedYear }}</span>
+              </span>
+            </a>
+            <p class="footer__wa"><app-whatsapp-link prefix="WhatsApp:" [iconSize]="18" location="footer" /></p>
             @if (socialLinks().length) {
               <ul class="social" aria-label="Social media">
                 @for (s of socialLinks(); track s.label) {
@@ -68,6 +83,7 @@ import { IconComponent } from './icon.component';
               <li><a routerLink="/bakery-and-food">Bakery &amp; Food</a></li>
               <li><a routerLink="/order-online">Order Online</a></li>
               <li><a routerLink="/bulk-orders">Bulk Orders &amp; Gifting</a></li>
+              <li><a routerLink="/guides">Sweet Guides</a></li>
               <li><a routerLink="/offers">Offers</a></li>
               <li><a routerLink="/about">About Us</a></li>
               <li><a routerLink="/contact">Contact</a></li>
@@ -93,9 +109,18 @@ import { IconComponent } from './icon.component';
     .footer a { color: var(--c-on-dark); text-decoration: none; }
     .footer a:hover { color: var(--c-gold-soft); text-decoration: underline; }
     .footer__grid { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-    .footer__name { font-family: var(--font-display); font-size: 1.75rem; color: #fff; margin: 0; font-weight: 700; }
-    .footer__legal { color: var(--c-gold-soft); font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin: 4px 0 16px; }
+    .footer__home { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .footer a.footer__home:hover { text-decoration: none; }
+    .footer__home app-brand-logo { box-shadow: 0 0 0 3px rgb(255 255 255 / .9); border-radius: 50%; }
+    .footer__name { display: block; font-family: var(--font-display); font-size: 1.75rem; color: #fff; font-weight: 700; line-height: 1.1; }
+    .footer__legal { display: block; color: var(--c-gold-soft); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-top: 4px; }
     .footer__blurb { max-width: 320px; }
+    .footer__wa { font-weight: 600; margin-bottom: 16px; }
+    .footer a.footer__founder { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 8px 16px 8px 8px; border-radius: 999px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .2); line-height: 1.3; }
+    .footer a.footer__founder:hover { background: rgb(255 255 255 / .16); text-decoration: none; }
+    .footer__founder img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c-accent); }
+    .footer__founder .founder-name { color: #fff; font-size: 1.0625rem; }
+    .footer__since { display: block; font-size: .8125rem; color: var(--c-on-dark-muted); }
     .footer__title { font-family: var(--font-body); font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c-gold-soft); margin-bottom: 16px; }
     .footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
     .footer__list li { display: grid; gap: 2px; }

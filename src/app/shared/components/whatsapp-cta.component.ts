@@ -24,7 +24,7 @@ import { IconComponent } from './icon.component';
         [appTrack]="event()"
         [trackParams]="params()"
       >
-        <app-icon name="chat" />
+        <app-icon name="whatsapp" />
         {{ label() }}
         <span class="visually-hidden">(opens WhatsApp)</span>
       </a>

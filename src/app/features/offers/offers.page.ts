@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { SeoService } from '../../core/services/seo.service';
 import { RouterLink } from '@angular/router';
 import { Offer } from '../../core/models/offer.model';
 import { BranchService } from '../../core/services/branch.service';
@@ -69,6 +70,23 @@ export class OffersPage {
   private readonly store = inject(ContentStore);
   private readonly branches = inject(BranchService);
   protected readonly current = computed(() => this.store.offers().filter((o) => isOfferCurrent(o)));
+
+  constructor() {
+    const seo = inject(SeoService);
+    // Thin-content guard: only ask Google to index this page while real offers are running.
+    effect(() => {
+      const count = this.current().length;
+      untracked(() =>
+        seo.update({
+          title: 'Sweet Offers & Festive Deals in Vizag',
+          description:
+            'Current offers and festive deals on sweets at Sweet Estate, Visakhapatnam. Check back during festivals, or ask us about bulk and gift box orders.',
+          path: '/offers',
+          noindex: count === 0,
+        }),
+      );
+    });
+  }
 
   protected branchLabel(offer: Offer): string {
     if (!offer.branchIds.length) return 'At all branches.';

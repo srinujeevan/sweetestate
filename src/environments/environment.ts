@@ -6,5 +6,6 @@ export const environment: AppEnvironment = {
   siteUrl: null,
   apiBaseUrl: null,
   ga4MeasurementId: null,
+  googleSiteVerification: null,
   adminPrototypeEnabled: true,
 };

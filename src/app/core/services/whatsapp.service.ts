@@ -19,11 +19,21 @@ export function buildWhatsAppUrl(number: string | null, message: string): string
   return valid ? `https://wa.me/${valid}?text=${encodeURIComponent(message)}` : null;
 }
 
+/** Formats a normalised number for display, e.g. '917674095588' → '+91 76740 95588'. */
+export function formatWhatsAppNumber(normalised: string | null): string | null {
+  if (!normalised) return null;
+  const india = normalised.match(/^91(\d{5})(\d{5})$/);
+  return india ? `+91 ${india[1]} ${india[2]}` : `+${normalised}`;
+}
+
 const GREETING = `Hello ${SITE_CONFIG.brandName},`;
+
+/** Welcome message for general chats (header, footer, contact page, floating button). */
+export const WHATSAPP_WELCOME_MESSAGE = 'Hi, I visited your website and would like to know more about your services.';
 
 /** Contextual pre-filled messages. */
 export const WhatsAppMessages = {
-  general: (): string => `${GREETING} I have a question.`,
+  general: (): string => WHATSAPP_WELCOME_MESSAGE,
 
   product: (product: Product, variant?: ProductVariant | null): string =>
     variant
@@ -49,8 +59,13 @@ export class WhatsAppService {
 
   readonly number = computed(() => normaliseWhatsAppNumber(this.store.settings().whatsappNumber));
   readonly isConfigured = computed(() => this.number() !== null);
+  /** Number as shown on the site, e.g. '+91 76740 95588'. */
+  readonly displayNumber = computed(() => formatWhatsAppNumber(this.number()));
 
-  /** wa.me link, or null when no valid number is configured. */
+  /**
+   * wa.me link (official Click to Chat), or null when no valid number is configured.
+   * wa.me opens the WhatsApp app on phones and WhatsApp Web / desktop on computers.
+   */
   link(message: string): string | null {
     return buildWhatsAppUrl(this.number(), message);
   }

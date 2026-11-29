@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, effect, inject, input, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { SeoService } from '../../core/services/seo.service';
+import { breadcrumbJsonLd } from '../../core/services/structured-data';
 
 export interface Crumb {
   label: string;
@@ -47,4 +49,20 @@ export class PageHeroComponent {
   readonly lead = input<string | null>(null);
   readonly eyebrow = input<string | null>(null);
   readonly crumbs = input<Crumb[]>([]);
+
+  constructor() {
+    const seo = inject(SeoService);
+    const router = inject(Router);
+    // Mirror the visible breadcrumb trail as BreadcrumbList structured data.
+    effect(() => {
+      const crumbs = this.crumbs();
+      untracked(() => {
+        const path = router.url.split(/[?#]/)[0];
+        seo.setJsonLd(
+          'breadcrumb',
+          crumbs.length ? breadcrumbJsonLd(crumbs.map((c) => ({ name: c.label, path: c.path })), path) : null,
+        );
+      });
+    });
+  }
 }

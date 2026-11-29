@@ -1,7 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { PRODUCTS } from '../data/products.data';
 import { ContentStore } from '../state/content.store';
-import { WhatsAppMessages, WhatsAppService, buildWhatsAppUrl, normaliseWhatsAppNumber } from './whatsapp.service';
+import {
+  WHATSAPP_WELCOME_MESSAGE,
+  WhatsAppMessages,
+  WhatsAppService,
+  buildWhatsAppUrl,
+  formatWhatsAppNumber,
+  normaliseWhatsAppNumber,
+} from './whatsapp.service';
+
+const NO_SOCIAL = { instagram: null, facebook: null, youtube: null };
 
 describe('WhatsApp helpers', () => {
   it('accepts numbers with country code and strips formatting', () => {
@@ -26,6 +35,18 @@ describe('WhatsApp helpers', () => {
     expect(url).toBe('https://wa.me/919876543210?text=' + encodeURIComponent('Hello & ₹30?'));
   });
 
+  it('formats Indian numbers for display', () => {
+    expect(formatWhatsAppNumber('917674095588')).toBe('+91 76740 95588');
+    expect(formatWhatsAppNumber('447700900123')).toBe('+447700900123');
+    expect(formatWhatsAppNumber(null)).toBeNull();
+  });
+
+  it('uses the requested welcome message for general chats', () => {
+    expect(WhatsAppMessages.general()).toBe(
+      'Hi, I visited your website and would like to know more about your services.',
+    );
+  });
+
   it('prefills product and variant details', () => {
     const p = PRODUCTS.find((x) => x.id === 'chandrakala')!;
     const msg = WhatsAppMessages.product(p, p.variants[0]);
@@ -36,17 +57,22 @@ describe('WhatsApp helpers', () => {
 });
 
 describe('WhatsAppService', () => {
-  it('is not configured by default (no number has been supplied)', () => {
+  afterEach(() => TestBed.inject(ContentStore).resetToDefaults());
+
+  it('is configured with the business WhatsApp number', () => {
+    const service = TestBed.inject(WhatsAppService);
+    expect(service.isConfigured()).toBeTrue();
+    expect(service.displayNumber()).toBe('+91 76740 95588');
+    expect(service.link(WHATSAPP_WELCOME_MESSAGE)).toBe(
+      'https://wa.me/917674095588?text=Hi%2C%20I%20visited%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20services.',
+    );
+  });
+
+  it('produces no links when the number is removed', () => {
+    TestBed.inject(ContentStore).saveSettings({ whatsappNumber: null, social: NO_SOCIAL });
     const service = TestBed.inject(WhatsAppService);
     expect(service.isConfigured()).toBeFalse();
     expect(service.link('hi')).toBeNull();
-  });
-
-  it('produces links once a valid number is configured', () => {
-    const store = TestBed.inject(ContentStore);
-    const service = TestBed.inject(WhatsAppService);
-    store.saveSettings({ whatsappNumber: '919876543210', social: { instagram: null, facebook: null, youtube: null } });
-    expect(service.link('hi')).toBe('https://wa.me/919876543210?text=hi');
-    store.resetToDefaults();
+    expect(service.displayNumber()).toBeNull();
   });
 });

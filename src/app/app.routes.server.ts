@@ -1,5 +1,6 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { BRANCHES } from './core/data/branches.data';
+import { GUIDES } from './core/data/guides.data';
 import { PRODUCTS } from './core/data/products.data';
 
 /**
@@ -17,6 +18,11 @@ export const serverRoutes: ServerRoute[] = [
     path: 'branches/:slug',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: async () => BRANCHES.filter((b) => b.status === 'active').map((b) => ({ slug: b.slug })),
+  },
+  {
+    path: 'guides/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => GUIDES.map((g) => ({ slug: g.slug })),
   },
   { path: 'admin', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },

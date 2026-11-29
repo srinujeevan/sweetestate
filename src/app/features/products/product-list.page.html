@@ -94,6 +94,7 @@
         </div>
       </div>
     } @else {
+      <h2 class="visually-hidden">{{ activeCategory()?.name ?? 'All sweets and home foods' }}</h2>
       <div class="grid grid--products">
         @for (p of results(); track p.id) {
           <app-product-card [product]="p" />
@@ -104,5 +105,22 @@
     <div class="catalogue__note">
       <app-price-note />
     </div>
+  </div>
+</section>
+
+<section class="section section--ivory">
+  <div class="container container--narrow prose">
+    <h2>Traditional Telugu sweets in Visakhapatnam</h2>
+    <p>
+      Sweet Estate has been making traditional Andhra and Telugu sweets in Vizag since 2011. Our menu covers festival
+      favourites like Ariselu, Sunnundalu and Putharekulu, everyday classics like Mysore Pak and Chandrakala, and sugar-free
+      options for selected sweets.
+    </p>
+    <p>
+      Buying for a wedding, function or office? Every sweet here can be ordered in quantity:
+      <a routerLink="/bulk-orders">send a bulk order enquiry</a> or read
+      <a routerLink="/guides/how-to-place-a-bulk-sweet-order">how bulk sweet orders work</a>. To buy today,
+      <a routerLink="/branches">visit your nearest branch</a> or <a routerLink="/order-online">order online</a>.
+    </p>
   </div>
 </section>

@@ -29,7 +29,7 @@ import { IconComponent } from './icon.component';
         appTrack="whatsapp_click"
         [trackParams]="{ location: 'floating_button' }"
       >
-        <app-icon name="chat" [size]="26" />
+        <app-icon name="whatsapp" [size]="26" />
         <span class="fab__label">WhatsApp us</span>
       </a>
     } @else {

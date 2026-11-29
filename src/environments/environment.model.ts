@@ -18,6 +18,12 @@ export interface AppEnvironment {
   /** Google Analytics 4 measurement ID (G-XXXXXXX). Null disables analytics entirely. */
   ga4MeasurementId: string | null;
   /**
+   * Google Search Console HTML-tag verification token (the `content` value of the
+   * google-site-verification meta tag). Public by design, not a secret. Null = no tag;
+   * DNS verification of the domain property is the recommended alternative.
+   */
+  googleSiteVerification: string | null;
+  /**
    * Enables the browser-only admin PROTOTYPE at /admin. It has no authentication
    * and stores edits only in the current browser. Disable before public launch
    * unless a real backend with server-side auth has replaced it.

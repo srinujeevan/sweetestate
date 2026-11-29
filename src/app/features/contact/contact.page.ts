@@ -5,12 +5,13 @@ import { Branch } from '../../core/models/branch.model';
 import { IconComponent } from '../../shared/components/icon.component';
 import { PageHeroComponent } from '../../shared/components/page-hero.component';
 import { WhatsAppCtaComponent } from '../../shared/components/whatsapp-cta.component';
+import { WhatsAppLinkComponent } from '../../shared/components/whatsapp-link.component';
 import { TrackClickDirective } from '../../shared/directives/track-click.directive';
 import { ContactFormComponent } from './contact-form.component';
 
 @Component({
   selector: 'app-contact-page',
-  imports: [PageHeroComponent, ContactFormComponent, WhatsAppCtaComponent, IconComponent, TrackClickDirective],
+  imports: [PageHeroComponent, ContactFormComponent, WhatsAppCtaComponent, WhatsAppLinkComponent, IconComponent, TrackClickDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-hero
@@ -35,6 +36,7 @@ import { ContactFormComponent } from './contact-form.component';
             [params]="{ location: 'contact_page' }"
             [showFallback]="false"
           />
+          <p class="contact__wa"><app-whatsapp-link prefix="WhatsApp us on" [iconSize]="18" location="contact_page" /></p>
           @for (b of branches.active(); track b.id) {
             <div class="card card--flat contact__branch">
               <h3>{{ b.name }}</h3>
@@ -75,6 +77,7 @@ import { ContactFormComponent } from './contact-form.component';
     @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
     .contact h2 { font-size: 1.5rem; }
     .contact__aside { display: grid; gap: 16px; }
+    .contact__wa { margin: -4px 0 0; text-align: center; font-weight: 600; color: var(--c-primary); }
     .contact__branch h3 { font-size: 1.1875rem; margin-bottom: 4px; }
     .contact__branch p { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
   `,

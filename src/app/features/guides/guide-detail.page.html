@@ -1,0 +1,92 @@
+@if (guide(); as g) {
+  <app-page-hero
+    [title]="g.title"
+    eyebrow="Sweet Guides"
+    [lead]="g.intro"
+    [crumbs]="[{ label: 'Guides', path: '/guides' }, { label: g.title }]"
+  >
+    <p class="guide__meta">
+      By Sweet Estate · Updated <time [attr.datetime]="g.dateModified">{{ g.dateModified | date: 'd MMMM y' }}</time> ·
+      {{ g.readingMinutes }} min read
+    </p>
+  </app-page-hero>
+
+  <article class="section guide">
+    <div class="container container--narrow">
+      <figure class="guide__figure">
+        <img
+          [src]="g.photo.src"
+          [attr.srcset]="g.photo.srcset"
+          sizes="(max-width: 860px) 92vw, 760px"
+          [alt]="g.photo.alt"
+          width="1280"
+          height="960"
+          fetchpriority="high"
+        />
+        <figcaption>Representative photo · <a routerLink="/image-credits">Image credits</a></figcaption>
+      </figure>
+
+      <div class="prose guide__body">
+        @for (s of g.sections; track s.heading) {
+          <h2>{{ s.heading }}</h2>
+          @for (p of s.paragraphs ?? []; track $index) {
+            <p>{{ p }}</p>
+          }
+          @if (s.list?.length) {
+            <ul>
+              @for (item of s.list; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+        }
+      </div>
+
+      <aside class="guide__cta" aria-label="Order enquiry">
+        <h2>{{ g.cta.text }}</h2>
+        <p>Tell us the occasion, date and quantity, and our team will confirm the sweets and a quote with you.</p>
+        <div class="btn-row">
+          <a
+            routerLink="/bulk-orders"
+            [queryParams]="g.cta.occasion ? { occasion: g.cta.occasion } : null"
+            fragment="bulk-form-title"
+            class="btn"
+            >{{ g.cta.label }}</a
+          >
+          <app-whatsapp-cta
+            [message]="whatsappMessage()"
+            label="Contact Us on WhatsApp"
+            [params]="{ location: 'guide_' + g.slug }"
+            [showFallback]="false"
+          />
+        </div>
+      </aside>
+
+      <nav class="guide__links" aria-label="Related pages">
+        <h2>Useful links</h2>
+        <ul>
+          @for (l of g.links; track l.path) {
+            <li><a [routerLink]="l.path" class="link-arrow">{{ l.label }}</a></li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </article>
+
+  <section class="section section--ivory">
+    <div class="container">
+      <div class="section-head"><h2>More sweet guides</h2></div>
+      <div class="grid grid--cards">
+        @for (o of others(); track o.slug) {
+          <app-guide-card [guide]="o" />
+        }
+      </div>
+    </div>
+  </section>
+} @else {
+  <app-page-hero title="Guide not found" [crumbs]="[{ label: 'Guides', path: '/guides' }, { label: 'Not found' }]">
+    <div class="btn-row" style="margin-top: 24px">
+      <a routerLink="/guides" class="btn">All guides</a>
+    </div>
+  </app-page-hero>
+}

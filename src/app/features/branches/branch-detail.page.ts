@@ -5,6 +5,7 @@ import { AnalyticsService } from '../../core/services/analytics.service';
 import { BranchService, directionsUrl, formatAddress } from '../../core/services/branch.service';
 import { SeoService } from '../../core/services/seo.service';
 import { branchJsonLd } from '../../core/services/structured-data';
+import { clipText } from '../../core/utils/text';
 import { WhatsAppMessages } from '../../core/services/whatsapp.service';
 import { BranchCardComponent } from '../../shared/components/branch-card.component';
 import { DeliveryLinksComponent } from '../../shared/components/delivery-links.component';
@@ -70,14 +71,13 @@ export class BranchDetailPage {
           return;
         }
         const parts = [
-          `Sweet Estate ${b.name} branch, ${SITE_CONFIG.city}.`,
-          b.address ? `Address: ${formatAddress(b.address)}.` : '',
-          b.hours ? `Open ${b.hours.summary}.` : '',
-          b.phone ? `Call ${b.phone.display}.` : '',
+          `Sweet Estate sweet shop in ${b.name}${b.area ? ', ' + b.area : ''}, ${SITE_CONFIG.city}.`,
+          b.hours ? `Open ${b.hours.summary}.` : 'Traditional Andhra sweets, bakery and bulk orders.',
+          b.phone ? `Call ${b.phone.display} or get directions.` : 'Get directions and branch details.',
         ];
         this.seo.update({
-          title: `${b.name} Branch — Sweets & Bakery`,
-          description: parts.filter(Boolean).join(' ').slice(0, 300),
+          title: `${b.name} Sweet Shop, ${SITE_CONFIG.city}`,
+          description: clipText(parts.join(' ')),
           path: `/branches/${slug}`,
         });
         this.seo.setJsonLd('branch', branchJsonLd(b));

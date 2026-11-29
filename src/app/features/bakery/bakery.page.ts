@@ -60,6 +60,20 @@ const ICONS: Record<string, IconName> = {
       </div>
     </section>
 
+    <section class="section">
+      <div class="container container--narrow text-center">
+        <h2>Customised cakes in Visakhapatnam</h2>
+        <p class="muted">
+          We make customised cakes and sweets for birthdays, weddings, anniversaries and celebrations. Tell us your
+          occasion, size and date, and our team will discuss the options with you.
+        </p>
+        <div class="btn-row" style="justify-content: center">
+          <a routerLink="/contact" [queryParams]="{ type: 'Product enquiry', product: 'a customised cake' }" class="btn">Ask about custom cakes</a>
+          <a routerLink="/bulk-orders" class="btn btn--outline">Cakes &amp; sweets for events</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section section--ivory">
       <div class="container container--narrow text-center">
         <div class="ornament"><span></span></div>

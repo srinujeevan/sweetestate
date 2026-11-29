@@ -21,6 +21,8 @@ export interface ProductVariant {
 export interface ProductImage {
   /** Path under /public, e.g. 'images/products/chandrakala.webp'. */
   src: string;
+  /** Optional responsive candidates, e.g. 'a-480.jpg 480w, a.jpg 1280w'. */
+  srcset?: string;
   alt: string;
   /**
    * true while the image is a representative stand-in rather than the shop's own

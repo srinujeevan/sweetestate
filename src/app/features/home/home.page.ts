@@ -6,6 +6,8 @@ import { BULK_OCCASIONS } from '../../core/models/enquiry.model';
 import { BranchService } from '../../core/services/branch.service';
 import { CatalogueService } from '../../core/services/catalogue.service';
 import { WhatsAppMessages } from '../../core/services/whatsapp.service';
+import { GUIDES } from '../../core/data/guides.data';
+import { GuideCardComponent } from '../guides/guide-card.component';
 import { BranchCardComponent } from '../../shared/components/branch-card.component';
 import { IconComponent, IconName } from '../../shared/components/icon.component';
 import { PriceNoteComponent } from '../../shared/components/price-note.component';
@@ -21,7 +23,7 @@ interface Speciality {
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, ProductCardComponent, BranchCardComponent, PriceNoteComponent, WhatsAppCtaComponent, IconComponent],
+  imports: [RouterLink, ProductCardComponent, BranchCardComponent, PriceNoteComponent, WhatsAppCtaComponent, IconComponent, GuideCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
@@ -32,6 +34,7 @@ export class HomePage {
   protected readonly branches = inject(BranchService);
   protected readonly occasions = BULK_OCCASIONS.filter((o) => o !== 'Other');
   protected readonly msg = WhatsAppMessages;
+  protected readonly guides = GUIDES.slice(0, 3);
 
   /** Gift box gallery: representative photos, credited on /image-credits. */
   protected readonly giftGallery: { photo: StockPhoto; label: string }[] = [

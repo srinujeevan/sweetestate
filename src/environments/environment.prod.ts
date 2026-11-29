@@ -6,9 +6,10 @@ import { AppEnvironment } from './environment.model';
  */
 export const environment: AppEnvironment = {
   production: true,
-  siteUrl: null,
+  siteUrl: 'https://www.sweetestate.in',
   apiBaseUrl: null,
   ga4MeasurementId: null,
+  googleSiteVerification: null,
   // Prototype admin is enabled for the demo. Set to false before public launch.
   adminPrototypeEnabled: true,
 };

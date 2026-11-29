@@ -3,7 +3,9 @@ import { RouterLink } from '@angular/router';
 import { ProductVariant } from '../../core/models/product.model';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { CatalogueService } from '../../core/services/catalogue.service';
-import { SeoService, absoluteUrl } from '../../core/services/seo.service';
+import { SeoService } from '../../core/services/seo.service';
+import { breadcrumbJsonLd, productJsonLd } from '../../core/services/structured-data';
+import { clipText } from '../../core/utils/text';
 import { WhatsAppMessages } from '../../core/services/whatsapp.service';
 import { PageHeroComponent } from '../../shared/components/page-hero.component';
 import { PriceNoteComponent } from '../../shared/components/price-note.component';
@@ -70,12 +72,21 @@ export class ProductDetailPage {
           return;
         }
         const prices = p.variants.map((v) => `${v.label} ₹${v.price}`).join(', ');
+        const from = Math.min(...p.variants.map((v) => v.price));
         this.seo.update({
-          title: `${p.name} — ${this.category()?.name ?? 'Sweets'}`,
-          description: `${p.name} at Sweet Estate, Visakhapatnam. ${prices} (indicative). ${p.shortDescription}`.slice(0, 300),
+          title: `${p.name} in Vizag from ₹${from}`,
+          description: clipText(
+            `Buy ${p.name} at Sweet Estate, Visakhapatnam: ${prices} (indicative). Walk in, take away, or order in bulk for weddings and functions.`,
+          ),
           path: `/sweets/${slug}`,
+          image: p.image ? '/' + p.image.src : null,
+          imageAlt: p.image?.alt,
         });
-        this.seo.setJsonLd('breadcrumb', breadcrumbJsonLd(p.name, slug));
+        this.seo.setJsonLd(
+          'breadcrumb',
+          breadcrumbJsonLd([{ name: 'Sweets', path: '/sweets' }, { name: p.name }], `/sweets/${slug}`),
+        );
+        this.seo.setJsonLd('product', productJsonLd(p));
         this.analytics.track('product_view', { product: p.id });
       });
     });
@@ -84,18 +95,4 @@ export class ProductDetailPage {
   protected select(id: string): void {
     this.selectedId.set(id);
   }
-}
-
-function breadcrumbJsonLd(name: string, slug: string): object | null {
-  const home = absoluteUrl('/');
-  if (!home) return null;
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: home },
-      { '@type': 'ListItem', position: 2, name: 'Sweets', item: absoluteUrl('/sweets') },
-      { '@type': 'ListItem', position: 3, name, item: absoluteUrl(`/sweets/${slug}`) },
-    ],
-  };
 }

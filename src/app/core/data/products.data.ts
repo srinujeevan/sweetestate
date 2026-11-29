@@ -36,7 +36,7 @@ function imageFor(productId: string): ProductImage | null {
   const key = PHOTO_BY_PRODUCT[productId];
   if (!key) return null;
   const photo = STOCK_PHOTOS[key];
-  return { src: photo.src, alt: photo.alt, isPlaceholder: true, credit: photo.credit };
+  return { src: photo.src, srcset: photo.srcset, alt: photo.alt, isPlaceholder: true, credit: photo.credit };
 }
 
 const PIECE = '1 piece';

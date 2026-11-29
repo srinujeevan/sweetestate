@@ -5,11 +5,12 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "postbuild": "node scripts/generate-seo-files.mjs",
+    "postbuild": "node scripts/generate-seo-files.mjs && node scripts/seo-audit.mjs",
     "serve:static": "npx --yes http-server dist/sweetestate/browser -p 4300 -c-1",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
+    "seo:audit": "node scripts/seo-audit.mjs --list"
   },
   "private": true,
   "dependencies": {

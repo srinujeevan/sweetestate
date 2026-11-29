@@ -3,6 +3,8 @@
   <img
     class="hero__bg"
     src="images/banner-sweets.jpg"
+    srcset="images/banner-sweets-960.jpg 960w, images/banner-sweets.jpg 1736w"
+    sizes="100vw"
     alt="A brass plate of assorted sweets with a lit diya, lotus flower and a gift box"
     width="1736"
     height="906"
@@ -10,7 +12,7 @@
   />
   <div class="container hero__inner">
     <div class="hero__copy">
-      <p class="eyebrow">{{ site.legalName }} · {{ site.city }}</p>
+      <p class="eyebrow">Sweet shop in {{ site.city }} since {{ site.foundedYear }}</p>
       <h1>A Taste of Tradition, Made for Every Celebration.</h1>
       <p class="hero__lead">
         Discover traditional Andhra sweets, ghee-rich favourites, fresh bakery treats and more at
@@ -71,6 +73,36 @@
   </div>
 </section>
 
+<!-- Founder -->
+<section class="section founder-band" aria-labelledby="founder-title">
+  <div class="container">
+    <div class="founder-card">
+      <img
+        class="founder-card__photo"
+        [src]="site.founder.photo"
+        [alt]="site.founder.name + ', founder of Sweet Estate'"
+        width="885"
+        height="887"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <p class="eyebrow">Meet our founder</p>
+        <h2 id="founder-title"><span class="founder-name">{{ site.founder.name }}</span>, founder of Sweet Estate</h2>
+        <p class="founder-card__text">
+          <strong class="founder-name">{{ site.founder.name }}</strong> founded Sweet Estate in {{ site.foundedYear }} with one
+          promise: deliver what we commit to, every time. Today the team is known across {{ site.cityShort }} for traditional
+          Telugu sweets, bulk and corporate orders, wedding sweets and customised cakes.
+        </p>
+        <div class="btn-row">
+          <a routerLink="/about" class="btn">Read {{ site.founder.name }}’s story</a>
+          <a routerLink="/bulk-orders" class="btn btn--outline">Plan a bulk order</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Specialities -->
 <section class="section section--ivory">
   <div class="container">
@@ -84,7 +116,7 @@
       @for (s of specialities; track s.name) {
         <article class="speciality">
           @if (s.photo; as ph) {
-            <img class="speciality__photo" [src]="ph.src" [alt]="ph.alt" width="1200" height="750" loading="lazy" decoding="async" />
+            <img class="speciality__photo" [src]="ph.src" [attr.srcset]="ph.srcset" sizes="(max-width: 600px) 92vw, 280px" [alt]="ph.alt" width="1200" height="750" loading="lazy" decoding="async" />
           } @else {
             <span class="speciality__mark" aria-hidden="true"></span>
           }
@@ -168,7 +200,7 @@
     <ul class="gallery__grid">
       @for (g of giftGallery; track g.photo.src) {
         <li class="gallery__item">
-          <img [src]="g.photo.src" [alt]="g.photo.alt" width="1200" height="900" loading="lazy" decoding="async" />
+          <img [src]="g.photo.src" [attr.srcset]="g.photo.srcset" sizes="(max-width: 860px) 46vw, 280px" [alt]="g.photo.alt" width="1200" height="900" loading="lazy" decoding="async" />
           <span class="gallery__label">{{ g.label }}</span>
         </li>
       }
@@ -206,6 +238,25 @@
         <li>{{ o }}</li>
       }
     </ul>
+  </div>
+</section>
+
+<!-- Guides -->
+<section class="section" aria-labelledby="guides-title">
+  <div class="container">
+    <div class="section-head__row">
+      <div class="section-head">
+        <p class="eyebrow">Sweet guides</p>
+        <h2 id="guides-title">Planning a wedding, festival or corporate order?</h2>
+        <p>Practical tips for choosing traditional sweets and placing bulk orders in Visakhapatnam.</p>
+      </div>
+      <a routerLink="/guides" class="btn btn--outline">All guides</a>
+    </div>
+    <div class="grid grid--cards">
+      @for (g of guides; track g.slug) {
+        <app-guide-card [guide]="g" />
+      }
+    </div>
   </div>
 </section>
 

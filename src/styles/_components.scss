@@ -336,3 +336,9 @@
     transform: rotate(360deg);
   }
 }
+
+/* Founder's name: highlighted wherever it appears (header, footer, home, about) */
+.founder-name {
+  color: var(--c-primary);
+  font-weight: 700;
+}

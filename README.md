@@ -67,13 +67,14 @@ All business details live in one documented layer. **Only enter details confirme
 
 | What | Where | Current value |
 |---|---|---|
-| Production domain | `src/environments/environment.prod.ts` → `siteUrl` (or `SITE_URL` at build time) | not set: canonical tags and sitemap are omitted |
+| Production domain | `src/environments/environment.prod.ts` → `siteUrl` (or `SITE_URL` at build time) | `https://www.sweetestate.in` |
 | Enquiry API | `environment.prod.ts` → `apiBaseUrl` | not set: forms in demo mode |
 | Google Analytics 4 | `environment.prod.ts` → `ga4MeasurementId` | not set: no analytics loaded |
 | Admin prototype | `environment.prod.ts` → `adminPrototypeEnabled` | `true` for the demo; **set `false` before public launch** |
-| Central WhatsApp number | `src/app/core/config/site.config.ts` → `defaults.whatsappNumber` | not set: phone/contact-form fallbacks shown |
+| Central WhatsApp number | `src/app/core/config/site.config.ts` → `defaults.whatsappNumber` | `917674095588` (+91 76740 95588, confirmed by owner) |
 | Social links | `site.config.ts` → `defaults.social` | not set: "coming soon" |
-| Social share image | `site.config.ts` → `ogImagePath` (1200×630 file in `/public`) | not set |
+| Logo | `public/images/sweetestate_logo.png` (official source) → `public/images/brand/` (cropped + white-disc badge), referenced in `site.config.ts` → `logo`. Favicons in `public/` (`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192/512.png`, `site.webmanifest`) | Official logo in use. A higher-resolution original (SVG, or PNG ≥1000px) would sharpen large displays and the 512px icon |
+| Social share image | `site.config.ts` → `ogImage` | `public/images/og-sweetestate.jpg` (1200×630, cropped from the banner) |
 | Branches (incl. Swiggy/Zomato URLs) | `src/app/core/data/branches.data.ts` | 3 supplied, 2 pending |
 | Products & prices | `src/app/core/data/products.data.ts` | the 19 supplied variants |
 | Categories | `src/app/core/data/categories.data.ts` | 9 categories |
@@ -101,7 +102,7 @@ To switch to the shop's own photography, add the file to `public/images/products
 |---|---|
 | Pages, catalogue, search/filter/sort, branch pages, call & directions links | Real |
 | Static prerendering, meta tags, Open Graph, JSON-LD (Organization, FoodEstablishment, Breadcrumb), robots.txt, 404 | Real |
-| WhatsApp click-to-chat with contextual messages | Real once a number is configured; until then shows phone/contact fallbacks |
+| WhatsApp Click to Chat (`wa.me`) in the top bar, footer, Contact page, floating button and all WhatsApp buttons | Real. General links pre-fill “Hi, I visited your website and would like to know more about your services.”; product, bulk and branch buttons pre-fill a matching message. Removing the number switches every link back to phone/contact-form fallbacks |
 | Swiggy / Zomato buttons | Real once verified URLs are configured |
 | GA4 conversion events with consent banner | Real once an ID is configured; nothing loads without consent |
 | Contact & bulk forms: client validation, honeypot, minimum fill-time check, UTM/source capture | Real |
@@ -139,17 +140,71 @@ Once the content API exists, `ContentStore` can load from it. Public pages read 
 
 Sent only when GA4 is configured and the visitor consents: `whatsapp_click`, `phone_click`, `directions_click`, `contact_form_submit`, `bulk_enquiry_submit`, `product_view`, `product_whatsapp_enquiry`, `swiggy_click`, `zomato_click`, `branch_view`. In development they are logged to the console.
 
+## SEO
+
+Production domain: **https://www.sweetestate.in** (`siteUrl` in `environment.prod.ts`). Every public page is prerendered, so Google receives complete HTML.
+
+### What is in place
+
+- **Per page:** a unique title (≤ 60 characters) and description (120–160), canonical URL, `robots` meta, Open Graph and Twitter Card tags, and a share image (default `public/images/og-sweetestate.jpg`, 1200×630; product and guide pages use their own photo).
+- **Structured data (JSON-LD):** Organization and WebSite on every page; FoodEstablishment for each branch (address, phone, opening hours, map link); BreadcrumbList on every inner page; Article on guides; FAQPage on Bulk Orders. Product and Offer are built but switched off (`productStructuredData` in `site.config.ts`) until prices and availability are confirmed, because Google requires both to be accurate.
+- **Files:** `sitemap.xml` (indexable pages only, generated after each build) and `robots.txt` (blocks `/admin`, points to the sitemap). `/offers` is `noindex` while no offers are running, and `/image-credits` and `/404` are always `noindex`.
+- **Performance:** responsive `srcset` images (480w and 960w variants beside each photo); lazy loading below the fold; width and height on every image; high fetch priority for the main image of each page; fonts inlined at build time; lazy-loaded routes.
+- **Guard:** `npm run build` runs `scripts/seo-audit.mjs`, which fails the build on a missing or duplicate title or description, a missing H1, an image without alt text, broken internal links or invalid JSON-LD. `npm run seo:audit` prints every page's title and description.
+
+### Keyword map
+
+| Page | Primary searches targeted |
+|---|---|
+| Home | sweet shop in Visakhapatnam, Andhra sweets Vizag, Telugu sweets |
+| Sweets / product pages | Indian sweets online, traditional Indian sweets, [sweet name] in Vizag (Mysore Pak, Putharekulu, Ariselu…) |
+| Bulk Orders | bulk sweets order, bulk sweets for weddings / festivals, corporate gifting sweets, wholesale sweets, custom sweet orders, sweet box orders (Vizag) |
+| Branches + branch pages | sweet shop near me, sweet shop in [H.B. Colony / Seethammadhara / Madhavadhara] |
+| Order Online | buy sweets online, sweet delivery Vizag |
+| Bakery & Food | custom cakes Vizag, bakery Visakhapatnam |
+| About | sweet shop since 2011 Vizag |
+| Guides | how to choose wedding sweets, festival sweets Andhra, corporate gifting sweets, how to order sweets in bulk |
+
+"Best sweet shop" is targeted through Google Business Profile reviews rather than on-page claims. The site makes no unsupported "best" claims.
+
+### Hosting requirements
+
+- Serve the site over **HTTPS** only and redirect `http://` → `https://`.
+- Redirect `sweetestate.in` → `https://www.sweetestate.in` with a 301, so only the canonical host is indexed.
+- Caching: files with a hash in their name (`*.js`, `*.css`) → `Cache-Control: public, max-age=31536000, immutable`; `/images/*` → about 7 days; HTML, `sitemap.xml` and `robots.txt` → `no-cache`.
+- Enable gzip or Brotli compression.
+
+### Google Search Console (step by step)
+
+1. Open https://search.google.com/search-console and choose **Add property → Domain**, entering `sweetestate.in`.
+2. Verify through **DNS**: add the TXT record Google shows at your domain registrar. This is recommended because it covers www and non-www, http and https.
+   - Alternative: choose a **URL-prefix** property for `https://www.sweetestate.in/`, pick the *HTML tag* method, and paste only the `content` value into `googleSiteVerification` in `environment.prod.ts`, then rebuild and deploy.
+3. In **Sitemaps**, submit `sitemap.xml`.
+4. Use **URL Inspection → Request indexing** for the home page, `/bulk-orders` and each branch page.
+5. Check **Pages** (indexing) and **Enhancements** (breadcrumbs and similar) weekly for the first month, then monthly.
+6. Watch **Performance** for queries such as "bulk sweets Vizag" and "sweet shop near me".
+
+### Google Analytics 4
+
+1. Create a GA4 property and web data stream for `https://www.sweetestate.in`, and copy the measurement ID (`G-…`).
+2. Put it in `ga4MeasurementId` in `environment.prod.ts`, then rebuild and deploy. The ID is public, not a secret. Visitors see a consent banner and nothing loads without consent.
+3. In GA4 **Admin → Events**, mark `bulk_enquiry_submit`, `whatsapp_click`, `phone_click` and `contact_form_submit` as **key events** (conversions).
+4. Link GA4 to Search Console (**Admin → Product links**) to see organic queries next to conversions.
+
+### Google Business Profile (local SEO)
+
+Create or claim one profile per branch. Use the business name, address, phone and hours **exactly** as on the site (`branches.data.ts`), set the website to that branch's page (e.g. `https://www.sweetestate.in/branches/hb-colony`), choose a category such as "Indian sweets shop", add real photos, and ask happy customers for reviews. Genuine reviews are the biggest factor for "sweet shop near me" searches.
+
 ## Missing business inputs before launch
 
 1. Details for the **2 remaining branches** (address, hours, phone)
 2. **Madhavadhara** branch phone number, opening hours and PIN code
 3. **Swiggy and Zomato store URLs** for each branch
-4. A **central WhatsApp Business number**, confirmed for enquiries
-5. **Production domain**
-6. **Social media** profile URLs
-7. **Real product photography** and a logo; a 1200×630 social sharing image
-8. Confirmation of **current prices** (supplied prices may be marketplace listings)
-9. Menus for **bakery, snacks, beverages, gift boxes**, and ghee/milk sweets, if they should be listed online
-10. Optional: founding story or other About-page facts, real customer reviews (with permission), current offers
-11. **Legal review** of the Privacy Policy and Terms (including the DPDP Act, 2023)
-12. A **backend** for enquiries and admin (see Backend contract), plus a GA4 property if analytics are wanted
+4. Confirmation you **own sweetestate.in** and that hosting redirects to `https://www.sweetestate.in`
+5. **Social media** profile URLs (they will be added to the Organization structured data as `sameAs`)
+6. **Real product photography**, and a higher-resolution logo
+7. Confirmation of **current prices** (supplied prices may be marketplace listings)
+8. Menus for **bakery, snacks, beverages, gift boxes**, and ghee/milk sweets, if they should be listed online
+9. Optional: real customer reviews (with permission), current offers
+10. **Legal review** of the Privacy Policy and Terms (including the DPDP Act, 2023)
+11. A **backend** for enquiries and admin (see Backend contract), plus a GA4 property if analytics are wanted

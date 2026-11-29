@@ -1,0 +1,137 @@
+<app-page-hero
+  title="Bulk Sweet Orders in Visakhapatnam"
+  eyebrow="Bulk orders & gifting"
+  lead="Bulk and corporate orders are our speciality. Order traditional Telugu sweets in quantity for weddings, corporate gifting, festivals, birthdays and functions across Vizag, plus customised cakes and sweets."
+  [crumbs]="[{ label: 'Bulk Orders & Gifting' }]"
+>
+  <div class="btn-row hero-actions">
+    <a href="#bulk-form-title" class="btn" (click)="jump($event)">Get a Bulk Order Quote</a>
+    <app-whatsapp-cta
+      [message]="msg"
+      label="Contact Us on WhatsApp"
+      [params]="{ location: 'bulk_hero' }"
+      [showFallback]="false"
+    />
+  </div>
+</app-page-hero>
+
+<!-- Occasions -->
+<section class="section section--ivory" aria-labelledby="occasions-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Who we serve</p>
+      <h2 id="occasions-title">Bulk sweets for every occasion</h2>
+      <p>From a family function to a company-wide festival gift, tell us the occasion and quantity and we will plan it with you.</p>
+    </div>
+    <ul class="occasions">
+      @for (o of occasions; track o.title) {
+        <li class="occasion card card--flat">
+          <span class="occasion__icon"><app-icon [name]="o.icon" [size]="22" /></span>
+          <h3>{{ o.title }}</h3>
+          <p class="muted">{{ o.text }}</p>
+          <a routerLink="/bulk-orders" [queryParams]="{ occasion: o.formOccasion }" fragment="bulk-form-title" class="link-arrow">
+            Enquire for {{ o.formOccasion === 'Other' ? 'wholesale' : o.formOccasion.toLowerCase() }} orders
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Varieties + customisation -->
+<section class="section" aria-labelledby="varieties-title">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">What you can order</p>
+      <h2 id="varieties-title">Sweets available for bulk orders</h2>
+      <p class="muted">Any sweet on our menu can be ordered in bulk, including our famous Telugu sweets:</p>
+      <ul class="varieties">
+        @for (p of catalogue.products(); track p.id) {
+          <li><a [routerLink]="['/sweets', p.slug]">{{ p.name }}</a></li>
+        }
+      </ul>
+      <p class="muted small">
+        Looking for Kakinada Kaja, Pootharekulu, Bobbatlu, ghee sweets or milk sweets for your event? Ask us about availability
+        for your date. <a routerLink="/sweets">See the full menu</a>.
+      </p>
+    </div>
+    <div>
+      <p class="eyebrow">Make it yours</p>
+      <h2>Customise your bulk order</h2>
+      <ul class="customise">
+        @for (c of customisations; track c.title) {
+          <li>
+            <app-icon name="check" [size]="18" />
+            <span><strong>{{ c.title }}.</strong> {{ c.text }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Process + form -->
+<section class="section section--ivory">
+  <div class="container bulk">
+    <aside class="bulk__steps">
+      <h2>How to place a bulk sweet order</h2>
+      <ol>
+        <li><strong>Share your requirements</strong><span>Occasion, date, quantity and the sweets you have in mind, using the form or WhatsApp.</span></li>
+        <li><strong>Get your quote</strong><span>The team confirms sweets, packaging, pickup or delivery, and pricing with you.</span></li>
+        <li><strong>Confirm your order</strong><span>Your order is booked once you confirm the details with the team.</span></li>
+      </ol>
+      <p class="small muted">
+        An enquiry is not an order. Prices and availability are confirmed directly with you.
+        <a routerLink="/guides/how-to-place-a-bulk-sweet-order">Read our bulk ordering guide</a>.
+      </p>
+    </aside>
+    <div class="card">
+      <h2 id="bulk-form-title" tabindex="-1">Enquire for bulk orders</h2>
+      <app-bulk-order-form [presetBranch]="branch()" [presetOccasion]="occasion()" />
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" aria-labelledby="faq-title">
+  <div class="container container--narrow">
+    <div class="section-head">
+      <p class="eyebrow">Questions</p>
+      <h2 id="faq-title">Bulk sweet order FAQs</h2>
+    </div>
+    <div class="faq">
+      @for (f of faqs; track f.question) {
+        <details class="faq__item">
+          <summary><h3>{{ f.question }}</h3></summary>
+          <p>{{ f.answer }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="section section--deep">
+  <div class="container cta">
+    <div>
+      <h2>Planning a wedding, festival or corporate order?</h2>
+      <p>Tell us the occasion, date and quantity. We will help you choose the right sweets and confirm a quote.</p>
+      <p class="cta__guides">
+        Helpful reading:
+        <a routerLink="/guides/sweets-for-telugu-weddings">wedding sweets</a> ·
+        <a routerLink="/guides/corporate-gifting-sweets">corporate gifting</a> ·
+        <a routerLink="/guides/festival-sweets-andhra">festival sweets</a>
+      </p>
+    </div>
+    <div class="btn-row">
+      <a href="#bulk-form-title" class="btn" (click)="jump($event)">Enquire for Bulk Orders</a>
+      <app-whatsapp-cta
+        [message]="msg"
+        label="Contact Us on WhatsApp"
+        extraClass="btn--light"
+        [params]="{ location: 'bulk_footer_cta' }"
+        [showFallback]="false"
+      />
+    </div>
+  </div>
+</section>

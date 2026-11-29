@@ -21,8 +21,11 @@ const PALETTES = [
     @if (product().image; as img) {
       <img
         [src]="img.src"
+        [attr.srcset]="img.srcset ?? null"
+        [attr.sizes]="img.srcset ? sizes() : null"
         [alt]="img.alt"
-        loading="lazy"
+        [attr.loading]="eager() ? null : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
         decoding="async"
         width="600"
         height="450"
@@ -62,6 +65,10 @@ const PALETTES = [
 })
 export class ProductVisualComponent {
   readonly product = input.required<Product>();
+  /** Rendered width hint for responsive images. */
+  readonly sizes = input('(max-width: 600px) 92vw, 280px');
+  /** Load immediately (e.g. the main image on a product page). */
+  readonly eager = input(false);
 
   protected readonly initials = computed(() =>
     this.product()
