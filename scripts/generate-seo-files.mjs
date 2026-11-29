@@ -8,6 +8,12 @@
  *   domain is known. Set it via `siteUrl` in src/environments/environment.prod.ts
  *   or the SITE_URL environment variable. Without it, no sitemap is written
  *   (a sitemap with a guessed domain would be wrong).
+ *
+ * Options:
+ *   --site-url=<url>  override the site URL (e.g. a GitHub Pages address)
+ *   --spa-404         use the client app shell as 404.html, for hosts without
+ *                     rewrite rules (GitHub Pages) so client-rendered routes such
+ *                     as /admin still load
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -22,7 +28,10 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
+
 function readSiteUrl() {
+  if (arg('site-url')) return arg('site-url');
   if (process.env.SITE_URL) return process.env.SITE_URL;
   const env = readFileSync(join(root, 'src', 'environments', 'environment.prod.ts'), 'utf8');
   const match = env.match(/siteUrl:\s*['"`]([^'"`]+)['"`]/);
@@ -48,10 +57,11 @@ function findPages(dir) {
 }
 
 // 404.html
-const notFound = join(dist, '404', 'index.html');
+const spa404 = process.argv.includes('--spa-404');
+const notFound = spa404 ? join(dist, 'index.csr.html') : join(dist, '404', 'index.html');
 if (existsSync(notFound)) {
   copyFileSync(notFound, join(dist, '404.html'));
-  console.log('[seo] Wrote 404.html');
+  console.log(`[seo] Wrote 404.html (${spa404 ? 'client app shell' : 'prerendered 404 page'})`);
 }
 
 /** Relative importance hint (Google ignores it, other engines may use it). */
@@ -66,7 +76,9 @@ function priority(p) {
 const siteUrl = readSiteUrl()?.replace(/\/$/, '') ?? null;
 const pages = ['/', ...findPages(dist)].filter((p, i, a) => a.indexOf(p) === i).sort();
 
-const robots = ['User-agent: *', 'Allow: /', 'Disallow: /admin', ''];
+// Paths in robots.txt must include any subfolder the site is served from.
+const basePath = siteUrl ? new URL(siteUrl).pathname.replace(/\/$/, '') : '';
+const robots = ['User-agent: *', 'Allow: /', `Disallow: ${basePath}/admin`, ''];
 if (siteUrl) robots.push(`Sitemap: ${siteUrl}/sitemap.xml`, '');
 writeFileSync(join(dist, 'robots.txt'), robots.join('\n'));
 console.log('[seo] Wrote robots.txt');

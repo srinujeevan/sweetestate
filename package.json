@@ -10,7 +10,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
-    "seo:audit": "node scripts/seo-audit.mjs --list"
+    "seo:audit": "node scripts/seo-audit.mjs --list",
+    "build:gh-pages": "ng build --configuration production,github-pages && node scripts/generate-seo-files.mjs --site-url=https://srinujeevan.github.io/sweetestate --spa-404 && node scripts/seo-audit.mjs"
   },
   "private": true,
   "dependencies": {

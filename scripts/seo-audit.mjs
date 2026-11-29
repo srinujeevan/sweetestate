@@ -17,6 +17,9 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
+// The site may be served from a subfolder (e.g. GitHub Pages: /sweetestate/); links include it.
+const basePath = readFileSync(join(dist, 'index.html'), 'utf8').match(/<base href="([^"]*)"/)?.[1] ?? '/';
+
 const pages = [];
 (function walk(dir) {
   for (const entry of readdirSync(dir)) {
@@ -94,7 +97,9 @@ for (const file of pages) {
   for (const [tag] of html.matchAll(/<a\b[^>]*>/g)) {
     const href = attr(tag, 'href');
     if (!href || /^(https?:|mailto:|tel:|#)/.test(href)) continue;
-    const path = href.split(/[?#]/)[0].replace(/^\//, '');
+    let path = href.split(/[?#]/)[0];
+    if (basePath !== '/' && path.startsWith(basePath)) path = path.slice(basePath.length);
+    path = path.replace(/^\//, '');
     if (path.startsWith('admin')) continue; // client-rendered
     const ok =
       path === '' ||
