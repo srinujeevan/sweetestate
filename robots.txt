@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /sweetestate/admin
+
+Sitemap: https://srinujeevan.github.io/sweetestate/sitemap.xml
